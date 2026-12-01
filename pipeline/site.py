@@ -118,7 +118,7 @@ def build() -> None:
     (OUT / "index.html").write_text(
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<meta name="description" content="Security podcasts, transcribed and read for the problems people keep raising.">\n'
+        '<meta name="description" content="Cybersecurity podcasts and the problems that haunt them">\n'
         + head + "</style>\n</head><body style=\"margin:0\">" + body + "</body></html>\n")
     (OUT / "CNAME").write_text(DOMAIN + "\n")
     (OUT / ".nojekyll").write_text("")

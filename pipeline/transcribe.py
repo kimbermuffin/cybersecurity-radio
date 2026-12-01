@@ -1,6 +1,8 @@
-"""Stage 4 - ASR via Groq's hosted Whisper (large-v3-turbo) -> turn rows with ms timestamps.
+"""Stage 4 - ASR via a hosted Whisper API -> turn rows with ms timestamps.
 
-Resumable: skips episodes already transcribed. Needs GROQ_API_KEY.
+Resumable: skips episodes already transcribed. Provider is CSR_ASR: "openai" (default,
+whisper-1, needs OPENAI_API_KEY) or "groq" (whisper-large-v3-turbo, needs GROQ_API_KEY).
+Both take the same request and return the same verbose_json segments.
 Audio goes up in CHUNK_S blocks as small mono MP3s: it keeps each upload far under the
 file-size cap, and a fresh decoder context per block bounds any decode collapse to one block.
 """
@@ -11,8 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core
 from normalize_terms import normalize
 
-API = "https://api.groq.com/openai/v1/audio/transcriptions"
-ASR_MODEL = os.environ.get("CSR_ASR_MODEL", "whisper-large-v3-turbo")
+PROVIDERS = {
+    "openai": ("https://api.openai.com/v1/audio/transcriptions", "whisper-1", "OPENAI_API_KEY"),
+    "groq":   ("https://api.groq.com/openai/v1/audio/transcriptions", "whisper-large-v3-turbo", "GROQ_API_KEY"),
+}
+ASR = os.environ.get("CSR_ASR", "openai")
+API, ASR_MODEL, KEY_VAR = PROVIDERS[ASR]
 CHUNK_S  = 600     # transcribe in blocks so a decode collapse cannot propagate
 OVERLAP_S = 6      # discard segments starting inside this, they repeat the previous block
 # Short on purpose: Whisper's prompt is a spelling hint, not an instruction. Measured on the
@@ -27,14 +33,14 @@ def punctuation_density(text: str) -> float:
     return 1000.0 * len(re.findall(r"[.!?,]", text)) / max(len(text), 1)
 
 def _post(piece: Path) -> dict:
-    """One block to Groq. Honours 429 retry-after; retries transient 5xx.
+    """One block to the ASR API. Honours 429 retry-after; retries transient 5xx.
 
-    Groq's free tier caps audio per hour (about 2 hours of audio per hour), so a 3-hour episode
-    waits out the limit partway through. Up to ~2 hours of waiting is allowed before giving up.
+    Groq's free tier caps audio per hour (about 2 hours of audio per hour), so a long episode
+    can wait out the limit partway through. Up to ~2 hours of waiting is allowed.
     """
     import requests
-    key = os.environ.get("GROQ_API_KEY")
-    if not key: raise RuntimeError("GROQ_API_KEY is not set")
+    key = os.environ.get(KEY_VAR)
+    if not key: raise RuntimeError(f"{KEY_VAR} is not set")
     for attempt in range(40):
         with open(piece, "rb") as f:
             r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, timeout=300,
@@ -44,9 +50,9 @@ def _post(piece: Path) -> dict:
         if r.status_code == 200: return r.json()
         if r.status_code == 429 or r.status_code >= 500:
             wait = float(r.headers.get("retry-after") or 0) or min(30 * (attempt + 1), 300)
-            print(f"    groq {r.status_code}, waiting {wait:.0f}s"); time.sleep(wait); continue
-        raise RuntimeError(f"groq {r.status_code}: {r.text[:300]}")
-    raise RuntimeError("groq: gave up after repeated rate limits")
+            print(f"    {ASR} {r.status_code}, waiting {wait:.0f}s"); time.sleep(wait); continue
+        raise RuntimeError(f"{ASR} {r.status_code}: {r.text[:300]}")
+    raise RuntimeError(f"{ASR}: gave up after repeated rate limits")
 
 def _run_chunked(src: str, stem: Path, dur_s: int) -> list[dict]:
     import tempfile

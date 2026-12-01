@@ -46,7 +46,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
+          # Site-only runs install nothing, and an empty pip cache fails the post-step.
+          cache: ${{ github.event_name != 'push' && 'pip' || '' }}
 
       - name: Install ffmpeg
         if: github.event_name != 'push'

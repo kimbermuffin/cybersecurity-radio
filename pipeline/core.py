@@ -28,9 +28,16 @@ SHOWS = {
     "threatcon1": {
         "name": "THREATCON1",
         "feed": "https://feeds.captivate.fm/threatcon1/",
-        "hosts": ["Patrick Garrity", "Kimber Duke", "Tom Bain"],
+        "hosts": ["Patrick Garrity", "Kimber Duke", "Tom Bain", "Jay", "Caitlin"],
         "since": "2026-11-24T23:59:59+00:00",
         "tag_hosts": True,     # interview show: mark host records so guests can be read apart
+    },
+    "oss": {
+        "name": "Open Source Security",
+        "feed": "https://rss.libsyn.com/shows/102309/destinations/542864.xml",
+        "hosts": ["Josh Bressers", "Kurt Seifried"],
+        "since": "2026-09-06T00:00:00+00:00",     # added 2026-12-01 with its 10 newest episodes
+        "tag_hosts": True,
     },
 }
 SHOW = os.environ.get("CSR_SHOW") or "tbp"
@@ -41,7 +48,7 @@ DB_PATH = DATA / "listener.db"
 FEED_URL = CFG["feed"]
 SHOW_NAME = CFG["name"]
 # Records spoken by these names are tagged role=host in the digest.
-HOSTS = set(CFG["hosts"]) | {"Jay", "Caitlin"} if CFG.get("tag_hosts") else set()
+HOSTS = set(CFG["hosts"]) if CFG.get("tag_hosts") else set()
 UA = {"User-Agent": "cybersecurity-radio/1.0 (+https://cybersecurityradio.ber.kim)"}
 MODEL = os.environ.get("CSR_MODEL", "claude-opus-5-5")
 WINDOW = 25                 # rolling extraction window, episodes

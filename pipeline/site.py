@@ -29,6 +29,10 @@ STATIONS = {
                    "by": "Interviews, one or two guests per episode",
                    "desc": "Short conversations with researchers, defenders and former officials. The digest can show guests and hosts separately.",
                    "listen": "https://www.threatcon1.org/podcast"},
+    "oss": {"slug": "open-source-security", "cover": "oss.jpg", "cadence": "INTERVIEWS",
+            "by": "Josh Bressers, with a guest each week",
+            "desc": "How open source security actually works: maintainers, foundations, supply chains and policy.",
+            "listen": "https://opensourcesecurity.io/"},
 }
 
 def _con(key) -> sqlite3.Connection | None:
@@ -39,7 +43,7 @@ def _con(key) -> sqlite3.Connection | None:
 
 def _hosts(key) -> set[str]:
     cfg = core.SHOWS[key]
-    return set(cfg["hosts"]) | {"Jay", "Caitlin"} if cfg.get("tag_hosts") else set()
+    return set(cfg["hosts"]) if cfg.get("tag_hosts") else set()
 
 def _num(n) -> str: return f"{n:,}"
 
@@ -114,7 +118,7 @@ def build() -> None:
     (OUT / "index.html").write_text(
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<meta name="description" content="Three security podcasts, transcribed and read for the problems people keep raising.">\n'
+        '<meta name="description" content="Security podcasts, transcribed and read for the problems people keep raising.">\n'
         + head + "</style>\n</head><body style=\"margin:0\">" + body + "</body></html>\n")
     (OUT / "CNAME").write_text(DOMAIN + "\n")
     (OUT / ".nojekyll").write_text("")

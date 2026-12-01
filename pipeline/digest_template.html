@@ -19,13 +19,24 @@ h2{font-size:1.25em;margin:0}
 .sub{font-style:italic;margin:.3em 0 0}
 .meta{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:8px;font-family:"Courier New",Courier,monospace;font-size:13px}
 .meta b{font-weight:bold}
-.tl{clear:both;margin-top:12px;background:#ffffff;border:2px inset #808080;padding:8px 8px 4px}
-.tl svg{display:block;width:100%;height:auto}
-.tl .base{fill:#c0c0c0}
-.tl rect.r{cursor:pointer}
-.eprow{margin-bottom:4px}
-.eplab,.tlcap{font-family:"Courier New",Courier,monospace;font-size:12px}
-.tlcap{margin-top:4px;font-style:italic;font-family:"Times New Roman",Times,serif;font-size:13px}
+.eps{clear:both;margin-top:12px;background:#ffffff;border:2px inset #808080}
+.eps ol{list-style:none;margin:0;padding:0}
+.eps li{display:flex;align-items:center;gap:6px;border-top:1px solid #e2e2e2;padding-right:8px}
+.eps li:first-child{border-top:0}
+.eps li.on{background:#000080;color:#ffffff}
+.eps li.on .n,.eps li.on .ln{color:#c8c8ff}
+button.ep{flex:1;min-width:0;display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;
+  text-align:left;background:none;border:0;padding:6px 8px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+button.ep:hover{text-decoration:underline}
+.eps li:not(.on):hover{background:#ffffcc}
+.ep .d{font-family:"Courier New",Courier,monospace;font-size:12px}
+.ep .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep .n{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#505050;white-space:nowrap}
+.ln{text-decoration:none;font-size:13px;padding:2px 4px}
+.epfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  border-top:1px solid #c0c0c0;padding:4px 8px;font-size:13px;font-style:italic;background:#f4f4f4}
+.epfoot button{font-style:normal}
+@media (max-width:560px){button.ep{grid-template-columns:5.6em minmax(0,1fr)}.ep .n{grid-column:2}}
 .bar{margin-top:16px;background:#c0c0c0;border:2px groove #ffffff;padding:6px 10px}
 .bar summary{cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:13px;display:flex;gap:10px;align-items:baseline}
 .bar[open] summary{margin-bottom:8px}
@@ -76,12 +87,10 @@ footer{margin-top:2em;border-top:1px solid var(--rule-dark);padding-top:8px;font
   <h1>{{SHOW}}</h1>
   <p class="sub" id="sub"></p>
   <div class="meta" id="meta"></div>
-  <div class="tl"><div id="tl"></div>
-    <div class="tlcap">Every record placed on its episode's timeline. Hover for the problem.</div></div>
+  <div class="eps" id="eps"></div>
 </header>
 <details class="bar">
   <summary>Filter problems <span class="count" id="count"></span></summary>
-  <div class="grp"><span class="glab">Episode</span><span id="f-episode"></span></div>
   <div class="grp"><span class="glab">Stance</span><span id="f-stance"></span></div>
   <div class="grp" id="g-role" hidden><span class="glab">Voice</span><span id="f-role"></span></div>
   <div class="grp"><span class="glab">Speaker</span><span id="f-speaker"></span></div>
@@ -108,29 +117,33 @@ document.getElementById('meta').innerHTML=
 function chips(host,key,vals,labels){
  document.getElementById(host).innerHTML=vals.map((v,i)=>
   `<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${F[key].has(v)}">${labels?labels[i]:v}</button>`).join('')}
-chips('f-episode','episode',D.eps.map(e=>e.guid),D.eps.map(e=>e.pub_date.slice(0,10)));
 chips('f-stance','stance',['asserted','reported','speculated','joked']);
 chips('f-speaker','speaker',[...new Set(D.records.map(r=>r.speaker).filter(Boolean))].sort());
 if(D.records.some(r=>r.role)){document.getElementById('g-role').hidden=false;chips('f-role','role',['guest','host'])}else F.role.clear();
-document.addEventListener('click',e=>{const b=e.target.closest('button.chip');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest('button.chip,button.ep');if(!b)return;
  const{k,v}=b.dataset;F[k].has(v)?F[k].delete(v):F[k].add(v);b.setAttribute('aria-pressed',F[k].has(v));save();render()});
 const pass=r=>(!F.episode.size||F.episode.has(r.guid))&&(!F.stance.size||F.stance.has(r.stance))
  &&(!F.speaker.size||F.speaker.has(r.speaker))&&(!F.role.size||F.role.has(r.role));
-function timeline(rows){
- const W=980,X=8;
- document.getElementById('tl').innerHTML=D.eps.map(e=>{
-  const rs=rows.filter(r=>r.guid===e.guid);
-  const sc=t=>X+t/e.duration_s*W;
-  let s=`<rect class="base" x="${X}" y="7" width="${W}" height="8" rx="2"/>`;
-  rs.forEach(r=>{const hit=false;
-   s+=`<rect class="r" x="${sc(r.t_start).toFixed(1)}" y="${hit?2:7}" width="2.3" height="${hit?18:8}" rx="1" fill="${hit?'var(--hit)':'var(--noise)'}">`+
-      `<title>${hms(r.t_start)} — ${r.problem.replace(/"/g,'&quot;').slice(0,95)}</title></rect>`});
-  return `<div class="eprow"><div class="eplab">${e.pub_date.slice(0,10)} · ${hms(e.duration_s)} · ${rs.length} shown</div>`+
-         `<svg viewBox="0 0 1000 22">${s}</svg></div>`}).join('')}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EPS_SHOWN=6; let epsAll=false;
+function episodes(){
+ const idx=Object.fromEntries(D.eps.map((e,i)=>[e.guid,i]));
+ const all=epsAll||[...F.episode].some(g=>idx[g]>=EPS_SHOWN);
+ const list=all?D.eps:D.eps.slice(0,EPS_SHOWN);
+ const more=D.eps.length>EPS_SHOWN&&!(all&&!epsAll)
+  ?`<button type="button" class="tbtn" id="epmore">${epsAll?'Show fewer':`Show all ${D.eps.length} episodes`}</button>`:'';
+ document.getElementById('eps').innerHTML='<ol>'+list.map(e=>{const on=F.episode.has(e.guid);
+  return `<li class="${on?'on':''}"><button type="button" class="ep" data-k="episode" data-v="${esc(e.guid)}" aria-pressed="${on}">`+
+   `<span class="d">${e.pub_date.slice(0,10)}</span><span class="t">${esc(e.title)}</span>`+
+   `<span class="n">${hms(e.duration_s)} · ${e.n} problem${e.n===1?'':'s'}</span></button>`+
+   `<a class="ln" href="${esc(e.link)}" target="_blank" rel="noopener" title="Listen to this episode" aria-label="Listen to ${esc(e.title)}">&#9654;</a></li>`}).join('')+'</ol>'+
+  `<div class="epfoot"><span>${F.episode.size?`Showing ${F.episode.size} episode${F.episode.size===1?'':'s'}. Click again to clear.`:'Click an episode to see only its problems.'}</span>${more}</div>`;
+}
+document.getElementById('eps').addEventListener('click',e=>{if(e.target.id!=='epmore')return;epsAll=!epsAll;episodes()});
 function render(){
  const rows=D.records.filter(pass);
  document.getElementById('count').textContent=`${rows.length} of ${D.records.length}`;
- timeline(rows);
+ episodes();
  const by={};rows.forEach(r=>{const k=r.theme_id||'__none';(by[k]=by[k]||[]).push(r)});
  const order=Object.keys(by).sort((a,b)=>{if(a==='__none')return 1;if(b==='__none')return -1;
   const A=D.themes[a]||{},B=D.themes[b]||{};return (B.n_eps-A.n_eps)||(B.n_speakers-A.n_speakers)||(B.n_records-A.n_records)});

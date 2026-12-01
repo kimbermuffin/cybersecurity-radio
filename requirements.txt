@@ -1,0 +1,11 @@
+# torch + torchaudio are installed first from the CPU-only index (see the workflow);
+# they are left unpinned so pip picks a matching pair for the runner.
+anthropic==1.7.0
+requests==2.34.2
+numpy==2.5.3
+scikit-learn==1.9.1
+sentence-transformers==6.1.0
+transformers==5.17.0
+huggingface-hub==1.32.0
+speechbrain==1.1.1
+soundfile==0.14.0

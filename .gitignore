@@ -1,0 +1,8 @@
+# Station databases (with full transcripts) live in the private bucket, never in git.
+data/
+work/
+models/
+_site/
+__pycache__/
+.venv/
+.DS_Store

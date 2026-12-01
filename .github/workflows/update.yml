@@ -1,0 +1,113 @@
+name: Update Cybersecurity Radio
+
+# Daily: check every station's feed, process new episodes, rebuild and deploy the site.
+# A push that only touches the site's look rebuilds the site without checking feeds.
+on:
+  schedule:
+    - cron: "23 10 * * *"          # 10:23 UTC every day
+  workflow_dispatch:
+    inputs:
+      max_new:
+        description: "Most new episodes to process per station this run"
+        default: "2"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cybersecurity-radio
+  cancel-in-progress: false
+
+# Station databases (transcripts included) live in a private S3-compatible bucket, never in
+# the repo. Works with Cloudflare R2, Backblaze B2 or AWS S3: only the endpoint differs.
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.STORAGE_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET }}
+  AWS_DEFAULT_REGION: ${{ vars.STORAGE_REGION || 'auto' }}
+  STORAGE_ENDPOINT: ${{ secrets.STORAGE_ENDPOINT }}
+  STORAGE_BUCKET: ${{ secrets.STORAGE_BUCKET }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore station databases from private storage
+        run: |
+          aws s3 sync "s3://$STORAGE_BUCKET/data" data --endpoint-url "$STORAGE_ENDPOINT" --only-show-errors
+          ls data/*/listener.db
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg
+        if: github.event_name != 'push'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install Python packages
+        if: github.event_name != 'push'
+        run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+
+      - name: Cache speech and embedding models
+        if: github.event_name != 'push'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            models
+          key: models-v1
+
+      - name: Check feeds and process new episodes
+        id: run
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CSR_MAX_NEW: ${{ inputs.max_new || '2' }}
+        run: python run.py
+
+      - name: Rebuild site only
+        if: github.event_name == 'push'
+        run: python run.py --site-only
+
+      - name: Save station databases to private storage
+        if: github.event_name != 'push'
+        run: |
+          aws s3 sync data "s3://$STORAGE_BUCKET/data" --endpoint-url "$STORAGE_ENDPOINT" --only-show-errors
+          # Dated snapshot so a bad run can be rolled back. Set a lifecycle rule on the
+          # bucket's backups/ prefix to expire these after 30 days.
+          tar -czf "$RUNNER_TEMP/data.tgz" data
+          aws s3 cp "$RUNNER_TEMP/data.tgz" "s3://$STORAGE_BUCKET/backups/data-$(date -u +%Y%m%dT%H%MZ).tgz" \
+            --endpoint-url "$STORAGE_ENDPOINT" --only-show-errors
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Report a failed station
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::At least one station failed. The site was still rebuilt from what succeeded; see the 'Check feeds' step log."
+          exit 1
+
+  deploy:
+    needs: update
+    if: always() && needs.update.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

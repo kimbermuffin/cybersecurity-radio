@@ -1,0 +1,144 @@
+<title>Cybersecurity Radio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Deliberate single look: an early-90s home page as Mosaic rendered it. Gray ground, Times, blue links, hard rules. */
+:root{--bg:#c0c0c0;--fg:#000000;--link:#0000ee;--visited:#551a8b;--rule-dark:#808080;--rule-light:#ffffff;--warn:#cc0000;color-scheme:light}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:"Times New Roman",Times,serif;font-size:16px;line-height:1.35}
+.page{max-width:44em;padding-block:12px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:2em;margin:.67em 0 .2em}
+h2{font-size:1.5em;margin:1em 0 .4em}
+h3{font-size:1.17em;margin:1em 0 .3em}
+a{color:var(--link)}
+a:visited{color:var(--visited)}
+a:focus-visible{outline:1px dotted var(--fg);outline-offset:1px}
+hr{border:0;border-top:1px solid var(--rule-dark);border-bottom:1px solid var(--rule-light);margin:1em 0}
+pre,tt,code{font-family:"Courier New",Courier,monospace;font-size:14px}
+.pre-wrap{overflow-x:auto}
+pre{margin:.5em 0}
+dt{font-weight:bold;margin-top:.5em}
+dd{margin-left:2em}
+address{font-style:italic}
+.blink{color:var(--warn);font-weight:bold}
+@media (prefers-reduced-motion:no-preference){.blink{animation:blink 1.1s steps(1) infinite}}
+@keyframes blink{50%{visibility:hidden}}
+.center{text-align:center}
+.clip{max-width:100%;height:auto;display:block}
+.masthead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+.masthead h1{margin:0}
+.onair{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:14px;letter-spacing:.12em;
+  color:#ffffff;background:#d40000;border:3px outset #ff6060;padding:2px 8px;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.onair{animation:glow 1.6s steps(1) infinite}}
+@keyframes glow{50%{background:#7a0000;border-color:#a03030}}
+.hackbox{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:1em 0}
+.hackbox .clip{width:156px}
+.term{flex:1 1 260px;min-width:0;background:#000000;color:#00ff00;border:3px inset #808080;padding:8px 10px;margin:0;
+  font-family:"Courier New",Courier,monospace;font-size:13px;line-height:1.35;overflow-x:auto;white-space:pre}
+.cursor{background:#00ff00;color:#000000}
+@media (prefers-reduced-motion:no-preference){.cursor{animation:blink 1s steps(1) infinite}}
+.actions{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.btn{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#000000;text-decoration:none;
+  background:#c0c0c0;border:2px outset #ffffff;box-shadow:1px 1px 0 #000000;padding:4px 14px}
+.btn:visited{color:#000000}
+.btn:hover{background:#d4d4d4}
+.btn:active{border-style:inset;box-shadow:none;transform:translate(1px,1px)}
+.btn:focus-visible{outline:1px dotted #000000;outline-offset:-5px}
+.station{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:16px;background:#ffffff;
+  border:2px outset #ffffff;box-shadow:1px 1px 0 #000000;margin-bottom:14px}
+.station img{display:block;width:120px;height:120px;border:2px inset #808080;background:#808080}
+.station h3{margin:0;font-size:1.3em}
+.station h3 a{color:#000000;text-decoration:none}
+.station h3 a:hover{text-decoration:underline}
+.station .by{margin:2px 0 6px;font-style:italic;color:#303030}
+.station .desc{margin:0 0 8px}
+.station .now{margin:0 0 10px;font-size:14px}
+.station .now b{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.08em;color:#ffffff;background:#000080;padding:1px 5px;margin-right:6px}
+.station .now .when{font-size:12px;color:#505050;font-style:normal}
+.station .stats{font-family:"Courier New",Courier,monospace;font-size:13px;color:#303030;margin:0 0 10px}
+.station .actions a:not(.btn){font-size:14px}
+.cadence{font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:normal;color:#505050;margin-left:6px;vertical-align:middle}
+.heard{margin:0;padding-left:1.2em}
+.heard li{margin-bottom:.5em}
+details.more{background:#c0c0c0;border:2px groove #ffffff;padding:6px 12px;margin-bottom:10px}
+details.more summary{cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:14px}
+details.more[open] summary{margin-bottom:6px}
+details.more ol,details.more ul{margin:.3em 0 .6em;padding-left:1.4em}
+details.more li{margin-bottom:.4em}
+@media (max-width:480px){.station{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px}.station img{width:72px;height:72px}}
+</style>
+<div class="page">
+
+<div class="masthead">
+  {{RADIO}}
+  <div>
+    <h1>Cybersecurity Radio</h1>
+    <span class="onair">ON AIR</span>
+  </div>
+</div>
+<p><i>Three security podcasts, transcribed and read for the problems people keep raising.</i></p>
+<hr>
+
+<p>Security podcasts are my background noise while working. Ranging from a palatable 20 mins to a 3.5 hour long journey, these podcasts contain useful parts through every part of the conversation. Cybersecurity Radio downloads every episode, transcribes it, and pulls out the problems these voices say haunt them. Problems that continue to recur are grouped into themes, themes are rebuilt every week.</p>
+
+<div class="hackbox">
+  {{HACKER}}
+  {{TERMINAL}}
+</div>
+
+<h2 id="stations">Stations {{NEW_BADGE}}</h2>
+
+{{STATIONS}}
+<hr>
+<h2 id="heard">What we heard across stations</h2>
+<ul class="heard">
+  <li><b>"Is anyone actually exploiting this?"</b> Big bugs come with huge exposure numbers, and almost nobody can say whether exploitation follows.</li>
+  <li><b>Edge and embedded devices.</b> Routers, appliances, even supermarket fridge controllers. Raised in 7 episodes by 5 speakers.</li>
+  <li><b>Advice nobody can follow.</b> Recommendations go undone because the tools aren't there and teams don't know where the systems are.</li>
+</ul>
+
+<hr>
+<h2>Behind the scenes</h2>
+
+<details class="more">
+  <summary>How it works</summary>
+  <ol>
+    <li><b>Ingest.</b> Read each show's RSS feed and keep the newest 25 episodes.</li>
+    <li><b>Transcribe.</b> whisper.cpp on a laptop at about 10&times; realtime, with speaker labels.</li>
+    <li><b>Segment.</b> Cut each episode where the topic changes, 6 to 15 minutes per piece.</li>
+    <li><b>Extract.</b> An LLM lists the problems raised in each piece. Every quote is checked word for word against the transcript.</li>
+    <li><b>Cluster.</b> Group problems into themes every week, keeping theme names stable.</li>
+    <li><b>Digest.</b> One page per show, filterable by episode, speaker and stance.</li>
+  </ol>
+</details>
+
+<details class="more">
+  <summary>Reading the digests</summary>
+  <p>Each problem is tagged with how it was said:</p>
+  <ul>
+    <li><b>Asserted:</b> the speaker's own view or experience.</li>
+    <li><b>Reported:</b> passed on from someone else.</li>
+    <li><b>Speculated:</b> a guess or a prediction.</li>
+    <li><b>Joked:</b> said for laughs, weighted least.</li>
+  </ul>
+  <p>Themes are sorted by how many episodes they span, so a problem raised across several shows outranks one raised loudly once.</p>
+</details>
+
+<details class="more">
+  <summary>Notes from building it</summary>
+  <ul>
+    <li><b>Keep the extraction prompt neutral.</b> A prompt that mentioned the topics I cared about found 2 problems in a test set. A topic-free prompt found 9.</li>
+    <li><b>Score the cuts against the show's own chapter marks.</b> Cutting where the mix of speakers shifts, instead of on a fixed clock, took the match from 14% to 79%.</li>
+    <li><b>Speech recognition mangles jargon.</b> A short glossary took "MikroTik" from 0 of 5 correct to 5 of 5.</li>
+    <li><b>Hold extraction to a steady rate.</b> Good output lands at 2.5 to 3.8 problems per 1,000 spoken words. Parallel extractors drifted to 2 or 3 times that, so a dedup pass is now standard.</li>
+    <li><b>The audio is the only source.</b> Of 241 episodes' show notes, one mentions a CVE ID.</li>
+  </ul>
+</details>
+
+<hr>
+<address>
+Cybersecurity Radio. Cover art and shows belong to their creators; quotes belong to their speakers and link back to the episode.<br>
+Last modified: {{UPDATED}}.
+</address>
+
+</div>

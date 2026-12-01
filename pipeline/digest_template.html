@@ -1,0 +1,158 @@
+<title>{{SHOW}} · Cybersecurity Radio</title>
+<style>
+:root{--bg:#c0c0c0;--fg:#000000;--link:#0000ee;--visited:#551a8b;--rule-dark:#808080;--rule-light:#ffffff;
+  --sunk:#c0c0c0;--noise:#000080;--hit:#000080;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);margin:0;font-family:"Times New Roman",Times,serif;font-size:16px;line-height:1.35;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 3em}
+.wrap{max-width:50em}
+a{color:var(--link)} a:visited{color:var(--visited)}
+a:focus-visible,button:focus-visible{outline:1px dotted #000;outline-offset:1px}
+header{padding-block:16px 4px;display:flow-root}
+.clip-radio{float:right;margin:0 0 8px 16px;width:112px;height:auto;max-width:35%}
+.home{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#000;text-decoration:none;
+  background:#c0c0c0;border:2px outset #fff;box-shadow:1px 1px 0 #000;padding:3px 10px;margin-bottom:12px}
+.home:visited{color:#000} .home:active{border-style:inset;box-shadow:none}
+h1{font-size:2em;margin:.2em 0;text-wrap:balance}
+h2{font-size:1.25em;margin:0}
+.sub{font-style:italic;margin:.3em 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:8px;font-family:"Courier New",Courier,monospace;font-size:13px}
+.meta b{font-weight:bold}
+.tl{clear:both;margin-top:12px;background:#ffffff;border:2px inset #808080;padding:8px 8px 4px}
+.tl svg{display:block;width:100%;height:auto}
+.tl .base{fill:#c0c0c0}
+.tl rect.r{cursor:pointer}
+.eprow{margin-bottom:4px}
+.eplab,.tlcap{font-family:"Courier New",Courier,monospace;font-size:12px}
+.tlcap{margin-top:4px;font-style:italic;font-family:"Times New Roman",Times,serif;font-size:13px}
+.bar{margin-top:16px;background:#c0c0c0;border:2px groove #ffffff;padding:6px 10px}
+.bar summary{cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:13px;display:flex;gap:10px;align-items:baseline}
+.bar[open] summary{margin-bottom:8px}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}
+.glab{font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:12px;width:5.2em;flex:none}
+button.chip,.tbtn{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#000;background:#c0c0c0;cursor:pointer;
+  border:2px outset #ffffff;box-shadow:1px 1px 0 #000;padding:1px 8px}
+button.chip:hover,.tbtn:hover{background:#d4d4d4}
+button.chip[aria-pressed="true"]{border-style:inset;box-shadow:none;background:#000080;color:#ffffff}
+.tbtn:active{border-style:inset;box-shadow:none}
+.count{font-family:"Courier New",Courier,monospace;font-weight:normal;font-size:12px;margin-left:auto}
+.tools{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.theme{margin-top:18px;background:#ffffff;border:2px outset #ffffff;box-shadow:1px 1px 0 #000;padding:0}
+.thead{display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;
+  background:#000080;color:#ffffff;padding:4px 10px}
+.thead h2{font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold}
+.thead .n{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#c8c8ff}
+.theme.other{background:#e4e4e4}
+.theme.other > summary{cursor:pointer;list-style:none;background:#808080}
+.theme.other > summary::-webkit-details-marker{display:none}
+.theme.other > summary h2::before{content:"+ ";font-family:"Courier New",monospace}
+.theme.other[open] > summary h2::before{content:"\2212  "}
+.rec{border-top:1px solid #d0d0d0;padding:0}
+.thead + .rec, summary + .rec{border-top:0}
+.rec > summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:baseline;padding:7px 10px 7px 28px;position:relative}
+.rec > summary::-webkit-details-marker{display:none}
+.rec > summary::before{content:"";position:absolute;left:11px;top:.75em;border:5px solid transparent;border-left:7px solid #000080;border-right:0}
+.rec[open] > summary::before{transform:rotate(90deg);transform-origin:3px 5px}
+.rec > summary:hover{background:#ffffcc}
+.rec > summary:focus-visible{outline:1px dotted #000;outline-offset:-3px}
+.rec[open] > summary{background:#f0f0f8}
+.p{flex:1;min-width:0}
+.who{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#505050;white-space:nowrap}
+.ev{padding:2px 12px 12px 28px;background:#f0f0f8}
+blockquote{margin:0 0 6px;padding:6px 10px;background:#ffffff;border:1px solid #c0c0c0;border-left:4px solid #000080;font-style:italic;line-height:1.45}
+.line{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-family:Arial,Helvetica,sans-serif;font-size:12px}
+.badge{font-weight:bold;text-transform:uppercase;font-family:"Courier New",Courier,monospace}
+.badge::before{content:"["} .badge::after{content:"]"}
+.b-asserted{color:#000080} .b-reported{color:#006000} .b-speculated{color:#805000} .b-joked{color:#c00000}
+.empty{font-style:italic;padding:2em 0;text-align:center}
+@media (max-width:520px){.rec > summary{flex-direction:column;gap:2px}}
+footer{margin-top:2em;border-top:1px solid var(--rule-dark);padding-top:8px;font-style:italic;font-size:14px}
+</style>
+<div class="wrap">
+<header>
+  <a class="home" href="../">&larr; Back to Cybersecurity Radio</a>
+  {{RADIO}}
+  <h1>{{SHOW}}</h1>
+  <p class="sub" id="sub"></p>
+  <div class="meta" id="meta"></div>
+  <div class="tl"><div id="tl"></div>
+    <div class="tlcap">Every record placed on its episode's timeline. Hover for the problem.</div></div>
+</header>
+<details class="bar">
+  <summary>Filter problems <span class="count" id="count"></span></summary>
+  <div class="grp"><span class="glab">Episode</span><span id="f-episode"></span></div>
+  <div class="grp"><span class="glab">Stance</span><span id="f-stance"></span></div>
+  <div class="grp" id="g-role" hidden><span class="glab">Voice</span><span id="f-role"></span></div>
+  <div class="grp"><span class="glab">Speaker</span><span id="f-speaker"></span></div>
+</details>
+<div class="tools"><button type="button" class="tbtn" data-all="open">Expand all</button><button type="button" class="tbtn" data-all="close">Collapse all</button></div>
+<main id="out"></main>
+<footer id="foot"></footer>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const EP=Object.fromEntries(D.eps.map(e=>[e.guid,e]));
+const hms=s=>{s=Math.round(s);return `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+const F={episode:new Set(),stance:new Set(),speaker:new Set(),role:new Set()};
+try{const v=JSON.parse(localStorage.getItem('csr-filters')||'{}');for(const k in F)(v[k]||[]).forEach(x=>F[k].add(x))}catch(e){}
+const save=()=>{try{localStorage.setItem('csr-filters',JSON.stringify(Object.fromEntries(Object.entries(F).map(([k,v])=>[k,[...v]]))))}catch(e){}};
+document.getElementById('sub').textContent=`${D.eps.length} episode${D.eps.length===1?'':'s'} of ${D.show||'Three Buddy Problem'}, newest first.`;
+const totalDur=D.eps.reduce((a,e)=>a+e.duration_s,0);
+document.getElementById('meta').innerHTML=
+ `<span><b>${D.eps.length}</b> episodes</span><span><b>${hms(totalDur)}</b> runtime</span>`+
+ `<span><b>${D.stats.records}</b> problems</span><span><b>${Object.keys(D.themes).length}</b> themes</span>`+
+ `<span><b>${D.stats.segments}</b> segments examined</span>`+
+ (D.stats.host?`<span><b>${D.stats.host}</b> from hosts (filter with Voice)</span>`:'');
+function chips(host,key,vals,labels){
+ document.getElementById(host).innerHTML=vals.map((v,i)=>
+  `<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${F[key].has(v)}">${labels?labels[i]:v}</button>`).join('')}
+chips('f-episode','episode',D.eps.map(e=>e.guid),D.eps.map(e=>e.pub_date.slice(0,10)));
+chips('f-stance','stance',['asserted','reported','speculated','joked']);
+chips('f-speaker','speaker',[...new Set(D.records.map(r=>r.speaker).filter(Boolean))].sort());
+if(D.records.some(r=>r.role)){document.getElementById('g-role').hidden=false;chips('f-role','role',['guest','host'])}else F.role.clear();
+document.addEventListener('click',e=>{const b=e.target.closest('button.chip');if(!b)return;
+ const{k,v}=b.dataset;F[k].has(v)?F[k].delete(v):F[k].add(v);b.setAttribute('aria-pressed',F[k].has(v));save();render()});
+const pass=r=>(!F.episode.size||F.episode.has(r.guid))&&(!F.stance.size||F.stance.has(r.stance))
+ &&(!F.speaker.size||F.speaker.has(r.speaker))&&(!F.role.size||F.role.has(r.role));
+function timeline(rows){
+ const W=980,X=8;
+ document.getElementById('tl').innerHTML=D.eps.map(e=>{
+  const rs=rows.filter(r=>r.guid===e.guid);
+  const sc=t=>X+t/e.duration_s*W;
+  let s=`<rect class="base" x="${X}" y="7" width="${W}" height="8" rx="2"/>`;
+  rs.forEach(r=>{const hit=false;
+   s+=`<rect class="r" x="${sc(r.t_start).toFixed(1)}" y="${hit?2:7}" width="2.3" height="${hit?18:8}" rx="1" fill="${hit?'var(--hit)':'var(--noise)'}">`+
+      `<title>${hms(r.t_start)} — ${r.problem.replace(/"/g,'&quot;').slice(0,95)}</title></rect>`});
+  return `<div class="eprow"><div class="eplab">${e.pub_date.slice(0,10)} · ${hms(e.duration_s)} · ${rs.length} shown</div>`+
+         `<svg viewBox="0 0 1000 22">${s}</svg></div>`}).join('')}
+function render(){
+ const rows=D.records.filter(pass);
+ document.getElementById('count').textContent=`${rows.length} of ${D.records.length}`;
+ timeline(rows);
+ const by={};rows.forEach(r=>{const k=r.theme_id||'__none';(by[k]=by[k]||[]).push(r)});
+ const order=Object.keys(by).sort((a,b)=>{if(a==='__none')return 1;if(b==='__none')return -1;
+  const A=D.themes[a]||{},B=D.themes[b]||{};return (B.n_eps-A.n_eps)||(B.n_speakers-A.n_speakers)||(B.n_records-A.n_records)});
+ const out=document.getElementById('out');
+ if(!rows.length){out.innerHTML='<p class="empty">Nothing matches those filters.</p>';return}
+ out.innerHTML=order.map(k=>{const t=D.themes[k],rs=by[k];
+  const head=k==='__none'?`<h2>Other problems</h2><span class="n">${rs.length} not part of a theme</span>`
+   :`<h2>${t?t.label:'(unlabelled)'}</h2><span class="n">${rs.length} problem${rs.length===1?'':'s'} · ${t?t.n_eps:'?'} episode${t&&t.n_eps===1?'':'s'} · ${t?t.n_speakers:'?'} speaker${t&&t.n_speakers===1?'':'s'}</span>`;
+  return (k==='__none'?`<details class="theme other"><summary class="thead">${head}</summary>`:`<section class="theme"><div class="thead">${head}</div>`)+rs.map(r=>`
+   <details class="rec"><summary><span class="p">${r.problem}</span><span class="who">${r.speaker||'unattributed'}</span></summary>
+    <div class="ev">
+     <blockquote>${r.evidence}</blockquote>
+     <div class="line"><span class="badge b-${r.stance}">${r.stance}</span>
+      <span>${(EP[r.guid]||{}).pub_date ? EP[r.guid].pub_date.slice(0,10):''}</span>
+      <a href="${(EP[r.guid]||{}).link}#t=${r.t_start}" target="_blank" rel="noopener">&#9654; Listen at ${hms(r.t_start)}</a></div>
+    </div>
+   </details>`).join('')+(k==='__none'?'</details>':'</section>')}).join('')}
+document.querySelector('.tools').addEventListener('click',e=>{const b=e.target.closest('button[data-all]');if(!b)return;
+ document.querySelectorAll('#out details').forEach(d=>d.open=b.dataset.all==='open')});
+document.getElementById('foot').innerHTML=
+ `${D.stats.segments} segments examined across ${D.eps.length} episodes · ${D.stats.empty} yielded nothing · `+
+ `${(D.stats.records/D.stats.segments).toFixed(1)} records per segment · all evidence verified verbatim against the transcript.<br>`+
+ `Filters are remembered in this browser only. Timestamps open that episode at the moment it was said.`;
+render();
+</script>

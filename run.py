@@ -55,7 +55,12 @@ con.close()
 print(f"{len(todo)} new episode(s)" + (f", processing {min(len(todo), MAX_NEW)}" if todo else ""))
 for t in todo: print(f"  {t['pub_date'][:10]}  {t['title']}")
 if pending: print(f"{len(pending)} episode(s) with segments still to extract")
-if dry or not (todo or pending): sys.exit(0)
+if dry: sys.exit(0)
+if not (todo or pending):
+    con = core.db()        # nothing new; still repair any theme left without a proper name
+    wk = con.execute("SELECT MAX(week) w FROM theme_history").fetchone()["w"]
+    if wk: cluster.relabel_fallbacks(con, wk)
+    con.close(); sys.exit(0)
 for g in pending:
     extract.run(guid=g); tidy(g)
 for t in todo[:MAX_NEW]:

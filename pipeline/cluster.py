@@ -63,17 +63,48 @@ def label_themes(groups: dict[str, list[str]]) -> dict[str, str]:
     try:
         import llm
         payload = {tid: texts[:5] for tid, texts in groups.items()}
+        # Structured outputs need closed objects, so the labels come back as a list of pairs
+        # rather than a {cluster_id: label} map.
+        schema = {"type": "object", "additionalProperties": False, "required": ["labels"],
+                  "properties": {"labels": {"type": "array", "items": {
+                      "type": "object", "additionalProperties": False,
+                      "required": ["cluster_id", "label"],
+                      "properties": {"cluster_id": {"type": "string"}, "label": {"type": "string"}}}}}}
         got, _, _ = llm.call_json(
             "Name each cluster of problems with a short noun phrase (3-7 words) describing the "
-            "shared difficulty. Concrete over abstract. Return JSON: {cluster_id: label}.",
-            json.dumps(payload, indent=1),
-            {"type": "object", "additionalProperties": {"type": "string"}},
-            effort="medium", max_tokens=8000)
-        got = got or {}
+            "shared difficulty. Concrete over abstract. Return one label per cluster_id.",
+            json.dumps(payload, indent=1), schema, effort="medium", max_tokens=8000)
+        got = {x["cluster_id"]: x["label"] for x in (got or {}).get("labels", [])}
         return {tid: got.get(tid) or fallback[tid] for tid in groups}
     except Exception as e:
         print(f"  (labelling fell back to centroid text: {e})")
         return fallback
+
+def relabel_fallbacks(con, week) -> int:
+    """Give a real name to any of this week's themes still named after a cut-off member problem.
+
+    Matched themes keep last week's label, so a failed labelling call would otherwise leave a
+    cut-off name in place for good. Cheap: one call, and only when such themes exist.
+    """
+    todo = {}
+    for h in con.execute("""SELECT theme_id, label FROM theme_history
+                            WHERE week=? AND event!='dormant' AND label LIKE '%…'""", (week,)).fetchall():
+        members = [m["problem"] for m in con.execute(
+            """SELECT r.problem FROM theme_member m JOIN record r USING (record_id)
+               WHERE m.week=? AND m.theme_id=?""", (week, h["theme_id"]))]
+        if any(p.startswith(h["label"].rstrip("…")) for p in members):
+            todo[h["theme_id"]] = members
+    if not todo: return 0
+    got = label_themes(todo)
+    n = 0
+    for tid, label in got.items():
+        if label.endswith("…"): continue              # the call failed again; leave it
+        con.execute("UPDATE theme SET label=? WHERE theme_id=?", (label, tid))
+        con.execute("UPDATE theme_history SET label=? WHERE theme_id=? AND week=?", (label, tid, week))
+        n += 1
+    con.commit()
+    print(f"  named {n} of {len(todo)} theme(s) that only had a cut-off problem as their name")
+    return n
 
 def label_dump(week=None, out=None):
     """Write the themes still carrying a fallback label, with sample members, for an agent or human.
@@ -248,6 +279,7 @@ def run(week=None, cos=COS_GATE, jac=JAC_GATE, min_cluster=MIN_CLUSTER, min_samp
     for c in clusters: ev[events[c]] = ev.get(events[c], 0) + 1
     print(f"  week {week}: " + ", ".join(f"{k}={v}" for k, v in sorted(ev.items())) or "  (none)")
     print(f"  unclustered (singular problems, kept): {len(noise)}")
+    relabel_fallbacks(con, week)
     con.close()
 
 if __name__ == "__main__":

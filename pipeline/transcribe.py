@@ -54,6 +54,18 @@ def _post(piece: Path) -> dict:
         raise RuntimeError(f"{ASR} {r.status_code}: {r.text[:300]}")
     raise RuntimeError(f"{ASR}: gave up after repeated rate limits")
 
+def looped(sg: dict) -> bool:
+    """True for a Whisper segment that is a decode loop, not speech.
+
+    Over music or silence whisper-1 can repeat one token (seen: thousands of "C2", a word
+    from PROMPT, in two Detection Dispatch episodes). Such text compresses far better than
+    speech does; 2.4 is Whisper's own threshold for treating a decode as failed.
+    """
+    words = (sg.get("text") or "").split()
+    if len(words) >= 6 and len({w.strip(".,!?").lower() for w in words}) <= max(2, len(words) // 5):
+        return True
+    return float(sg.get("compression_ratio") or 0) > 2.4
+
 def _run_chunked(src: str, stem: Path, dur_s: int) -> list[dict]:
     import tempfile
     out = []
@@ -64,7 +76,10 @@ def _run_chunked(src: str, stem: Path, dur_s: int) -> list[dict]:
                             "-t", str(CHUNK_S + OVERLAP_S), "-i", src, "-ac", "1", "-ar", "16000",
                             "-b:a", "48k", str(piece)], check=True)
             doc = _post(piece)
+            loops = [sg for sg in doc.get("segments") or [] if looped(sg)]
+            if loops: print(f"    dropped {len(loops)} looping segment(s) at {start//60} min")
             for sg in doc.get("segments") or []:
+                if looped(sg): continue
                 a = int(float(sg.get("start", 0)) * 1000)
                 if a >= CHUNK_S * 1000: continue          # in the overlap tail
                 txt = (sg.get("text") or "").strip()

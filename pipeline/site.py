@@ -33,6 +33,10 @@ STATIONS = {
             "by": "Josh Bressers, with a guest each week",
             "desc": "How open source security actually works: maintainers, foundations, supply chains and policy.",
             "listen": "https://opensourcesecurity.io/"},
+    "dd": {"slug": "detection-dispatch", "cover": "dd.jpg", "cadence": "INTERVIEWS",
+           "by": "Alex Hurtado, with a guest each episode",
+           "desc": "Detection engineering and threat hunting, with the people building the detections and the tools behind them.",
+           "listen": "https://www.buzzsprout.com/2607537"},
 }
 
 def _con(key) -> sqlite3.Connection | None:

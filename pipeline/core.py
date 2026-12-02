@@ -39,6 +39,13 @@ SHOWS = {
         "since": "2026-09-06T00:00:00+00:00",     # added 2026-12-01 with its 10 newest episodes
         "tag_hosts": True,
     },
+    "dd": {
+        "name": "Detection Dispatch",
+        "feed": "https://rss.buzzsprout.com/2607537.rss",
+        "hosts": ["Alex Hurtado"],
+        "since": "2026-08-12T00:00:00+00:00",     # added 2026-12-02 with its 10 newest episodes
+        "tag_hosts": True,
+    },
 }
 SHOW = os.environ.get("CSR_SHOW") or "tbp"
 CFG = SHOWS[SHOW]

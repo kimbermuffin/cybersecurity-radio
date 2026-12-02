@@ -11,7 +11,7 @@ on:
         description: "Most new episodes to process per station this run"
         default: "2"
       reextract:
-        description: "Station to re-read with the current extraction prompt (tbp, lowdown, threatcon1, oss); blank for none"
+        description: "Station to re-read with the current extraction prompt (tbp, lowdown, threatcon1, oss, dd); blank for none"
         default: ""
   push:
     branches: [main]

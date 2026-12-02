@@ -28,7 +28,7 @@ SCHEMA = {
       "type": "object", "additionalProperties": False,
       "required": ["problem", "evidence", "stance", "confidence"],
       "properties": {
-        "problem":    {"type": "string", "description": "in the speaker's own terms"},
+        "problem":    {"type": "string", "description": "one complete sentence, 12-25 words, in the speakers' own terms"},
         "framing":    {"type": "string", "description": "short hyphenated tag you coin yourself"},
         "evidence":   {"type": "string", "description": "verbatim"},
         "speaker":    {"type": ["string", "null"]},

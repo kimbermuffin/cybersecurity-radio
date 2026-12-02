@@ -10,6 +10,9 @@ on:
       max_new:
         description: "Most new episodes to process per station this run"
         default: "2"
+      reextract:
+        description: "Station to re-read with the current extraction prompt (tbp, lowdown, threatcon1, oss); blank for none"
+        default: ""
   push:
     branches: [main]
 
@@ -78,6 +81,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CSR_ASR: ${{ vars.CSR_ASR || 'openai' }}
           CSR_MAX_NEW: ${{ inputs.max_new || '2' }}
+          CSR_REEXTRACT: ${{ inputs.reextract || '' }}
         run: python run.py
 
       - name: Rebuild site only

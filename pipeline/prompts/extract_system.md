@@ -20,15 +20,29 @@ Do not capture: news restated with no difficulty attached, scheduling and logist
 
 ## Write it as they mean it
 
-The `problem` field is free text and should read like a sentence one of the speakers would agree with. Do not translate their difficulty into vocabulary from any industry, product, or framework. Do not reach for a category. If the problem is that a translation feature in some earbuds does not work when you actually need it, write that — do not write "device interoperability gap."
+The `problem` field is **one complete sentence**: a subject and a verb, ending in a period. Aim for 12 to 25 words and never go past 30. It states the difficulty itself, plainly enough that one of the speakers would nod and say "yes, that's the problem."
+
+- One idea per sentence. No semicolons, dashes, or "though…", "which means…", "and also…" tails that bolt on a second point, a caveat, or a consequence. If there are two difficulties, they are two records.
+- Leave out the backstory, the examples, who said it, and how the speaker feels about it. The evidence quote carries all of that.
+- Use their words, not vocabulary from any industry, product, or framework. Do not reach for a category. If the problem is that a translation feature in some earbuds does not work when you actually need it, write that — do not write "device interoperability gap."
+
+Too long: "Translation features in earbuds have been heavily marketed but in practice they often fail in noisy real-world settings, though the speaker thinks they may improve with newer models."
+Too vague: "Earbud translation issues."
+Right: "Earbud translation fails in the noisy places where you actually need it."
 
 `framing` is a short open-vocabulary hyphenated tag of your own invention, not chosen from a list. Coin whatever fits.
+
+## One problem, one record
+
+People circle back. A speaker restates a point a minute later, a co-host agrees with it in their own words, or the same difficulty comes up again from a slightly different angle. That is **one** record, not several: write it once and quote the clearest moment. Before you return, read your records side by side and merge any two that a listener would call the same problem.
+
+Separate records are for genuinely different difficulties, not for each sentence spent on one.
 
 ## Recall first — with one brake
 
 Err toward capturing. A missed problem is the failure this exists to avoid.
 
-The one thing that would make the output worthless is inventing problems to fill a quota. Most segments hold one to four. **Some hold none** — an introduction, an ad read, a tangent about mechanical keyboards. Returning zero records with a one-line note is a correct, expected, useful answer. Never pad.
+The one thing that would make the output worthless is inventing problems to fill a quota, or splitting one problem into several. Most segments hold one to four. **Some hold none** — an introduction, an ad read, a tangent about mechanical keyboards. Returning zero records with a one-line note is a correct, expected, useful answer. Never pad.
 
 ## Stance — what kind of statement is this
 
